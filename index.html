@@ -88,22 +88,9 @@ body.noanim *{animation:none!important}
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".28" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></linearGradient></defs></svg>
 <main>
-<header><div><h1>Граффити Дроп</h1><small>версия 17</small></div><div id="money"></div></header>
+<header><div><h1>Граффити Дроп</h1><small>версия 20</small></div><div id="money"></div></header>
 <div class="row"><button id="help">Обучение</button><button id="mute">Звук: вкл</button></div>
-<nav><button data-t="open" class="on">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="inv">Инвентарь</button><button data-t="mkt">Рынок</button><button data-t="games">Игры</button></nav>
-<section id="mkt" hidden>
-<h3>Рынок игроков</h3>
-<p class="mute">Объявления публикуются через GitHub Issues. Чтобы купить предмет, открой объявление и свяжись с продавцом.</p>
-<div class="row"><button id="newm">Обновить рынок</button><button id="showSell">Выставить предмет</button></div>
-<div id="sellPanel" hidden>
-<h3>Новое объявление</h3>
-<select id="sellItem" style="width:100%;padding:12px;border-radius:12px;background:#17161c;color:white;border:1px solid #444"></select>
-<input id="sellPrice" type="number" min="1" step="1" placeholder="Цена в игровых рублях (₽)" style="width:100%;padding:12px;margin-top:8px;border-radius:12px;background:#17161c;color:white;border:1px solid #444">
-<div class="row"><button id="publish" class="go">Опубликовать на GitHub</button><button id="cancelSell">Отмена</button></div>
-<p class="mute">После нажатия откроется GitHub. Подтверди создание Issue — только после этого объявление появится на рынке. Не удаляй предмет из инвентаря, пока сделка не завершена.</p>
-</div>
-<div id="marketNote" class="mute"></div><div class="grid" id="shop"></div>
-</section>
+<nav><button data-t="open" class="on">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="inv">Инвентарь</button><button data-t="games">Игры</button></nav>
 <section id="games" hidden>
 <h3>Тэг-тап: лови баллон, 12 попаданий за раунд = предмет примерно за 450 ₽</h3><div id="field"><button id="target5" hidden>🎯</button></div><div class="row"><button id="tap">Старт, 15 секунд</button></div>
 <h3>Пять кэпов: ставка 100 ₽, приз: предмет примерно за 750 ₽</h3><div class="row"><button class="cup">Кэп 1</button><button class="cup">Кэп 2</button><button class="cup">Кэп 3</button><button class="cup">Кэп 4</button><button class="cup">Кэп 5</button></div>
@@ -128,9 +115,9 @@ body.noanim *{animation:none!important}
 </section>
 
 <section id="inv" hidden>
-<div class="row"><button id="sellall">Продать всё</button></div>
+<div class="row"><button id="sellall">Продать всё</button><button id="autosell">Автопродажа: выкл</button></div>
 <div class="grid" id="bag"></div>
-<p class="mute">Нажми на предмет, чтобы продать. Цены указаны в игровых рублях (₽); реальных платежей нет.</p>
+<p class="mute">Нажми на предмет, чтобы продать. Включи «Автопродажа», чтобы новые предметы сразу обменивались на их игровую стоимость. Цены указаны в игровых рублях (₽); реальных платежей нет.</p>
 </section>
 
 </main>
@@ -159,6 +146,18 @@ let S={m:2500,inv:[]},cs=0,busy=false,from=-1,to=-1,rot=0;
 try{const s=JSON.parse(localStorage.getItem('gdrop'));if(s&&Array.isArray(s.inv))S=s}catch(e){}
 const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem('gdrop',JSON.stringify(S))}catch(e){}};
+function addItem(i){
+ if(!Number.isInteger(i)||!I[i])return;
+ if(S.autoSell){
+  S.m+=I[i][1];
+  bump('sold');bump('earn',I[i][1]);
+ }else S.inv.push(i);
+}
+function refreshAutoSell(){
+ const b=$('autosell');
+ if(b)b.textContent='Автопродажа: '+(S.autoSell?'вкл':'выкл');
+}
+
 const card=(i,extra='',attr='')=>`<div class="it ${extra}" style="--c:${I[i][2]}" ${attr}>${art(i)}${I[i][0]}<br><b>${I[i][1].toLocaleString('ru-RU')} ₽</b></div>`;
 const COL=[['Лайм','#b6ff3b'],['Малина','#ff2e63'],['Лёд','#9fe8ff'],['Уголь','#55555f'],['Мандарин','#ff8c1a'],['Фиалка','#8f5bff'],['Мята','#4dffc3'],['Кирпич','#b5482f'],['Лимон','#ffe83d'],['Океан','#1f7bff'],['Фуксия','#ff3df0'],['Олива','#8a9a2f'],['Снег','#eef2ff'],['Вишня','#c4123f'],['Бирюза','#12c9c9']];
 [['Kobra',60,0],['Grog',90,2],['MTN 94',120,0],['Krink',180,1],['Montana Gold',500,0]].forEach(([n,p,t])=>COL.forEach(([k,h])=>I.push([n+' '+k,p,h,t])));
@@ -206,7 +205,7 @@ function draw(){
 $('spin').onclick=()=>{
  const c=C[cs];if(busy||S.m<c[1])return;
  busy=true;S.m-=c[1];bump('spins');bump('got');
- const got=roll(c[2]);S.inv.push(got);save();draw();
+ const got=roll(c[2]);addItem(got);save();draw();
  if(fast){busy=false;$('msg').textContent=`Выпало: ${I[got][0]} за ${I[got][1].toLocaleString("ru-RU")} ₽`;draw();show(got);return}
  const s=$('strip');
  s.innerHTML=Array.from({length:40},(_,n)=>card(n==34?got:roll(c[2]))).join('');
@@ -219,7 +218,7 @@ $('spin').onclick=()=>{
 $('upgo').onclick=()=>{
  const p=chance();if(busy||!p)return;
  busy=true;const win=Math.random()<p,goal=to;
- bump('ups');if(win)bump('got');S.inv.splice(from,1);if(win)S.inv.push(goal);save();
+ bump('ups');if(win)bump('got');S.inv.splice(from,1);if(win)addItem(goal);save();
  const a=win?Math.random()*p*360:p*360+Math.random()*(1-p)*360;
  rot+=1800+((a-rot%360)+360)%360;
  $('arrow').style.transform=`rotate(${rot}deg)`;
@@ -238,21 +237,19 @@ document.body.onclick=e=>{
  draw();
 };
 $('sellall').onclick=()=>{if(busy)return;bump('sold',S.inv.length);bump('earn',S.inv.reduce((a,i)=>a+I[i][1],0));S.m+=S.inv.reduce((a,i)=>a+I[i][1],0);S.inv=[];from=to=-1;save();draw()};
+$('autosell').onclick=()=>{S.autoSell=!S.autoSell;save();refreshAutoSell();draw()};
+refreshAutoSell();
+
 </script>
 <script>
 let fast=false,auto=false,tapEnd=0,aimT=0,pos=0;
 const say=(t,win)=>{$('gmsg').textContent=t;if(win)beep(988,.2)};
 const pay=n=>{S.m+=n;save();draw()};
-let hits=0;const give=v=>{const candidates=I.map((x,i)=>({i,d:Math.abs(x[1]-v)})).sort((a,b)=>a.d-b.d).slice(0,80),i=candidates[Math.floor(Math.random()*candidates.length)].i;S.inv.push(i);bump('got');bump('games');save();draw();say('Выпал '+I[i][0]+'! Продай в инвентаре',true)};
+let hits=0;const give=v=>{const candidates=I.map((x,i)=>({i,d:Math.abs(x[1]-v)})).sort((a,b)=>a.d-b.d).slice(0,80),i=candidates[Math.floor(Math.random()*candidates.length)].i;addItem(i);bump('got');bump('games');save();draw();say('Выпал '+I[i][0]+'! Продай в инвентаре',true)};
 $('fast').onclick=e=>{fast=!fast;e.target.textContent='Пропуск: '+(fast?'вкл':'выкл')};
 const setAuto=v=>{auto=v;$('auto').textContent='Авто: '+(v?'вкл':'выкл')};
 $('auto').onclick=()=>setAuto(!auto);
 setInterval(()=>{if(!auto||busy||document.getElementById('pop'))return;if(S.m<C[cs][1])setAuto(false);else $('spin').click()},700);
-// Рынок загружается ниже через GitHub Issues; случайные товары удалены.
-$('newm').onclick=()=>loadMarket(true);
-$('showSell').onclick=()=>{fillSellItems();$('sellPanel').hidden=!$('sellPanel').hidden};
-$('cancelSell').onclick=()=>{$('sellPanel').hidden=true};
-$('publish').onclick=publishMarketItem;
 
 const move=()=>{const t=$('target5');t.style.left=Math.random()*80+'%';t.style.top=Math.random()*65+'%'};
 $('tap').onclick=()=>{hits=0;tapEnd=Date.now()+15000;$('tap').disabled=true;$('target5').hidden=false;move();say('Лови!');setTimeout(()=>{$('target5').hidden=true;$('tap').disabled=false;say('Время вышло')},15000)};
@@ -362,53 +359,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-f
 anim();draw();
 </script>
 <script>
-const REPO='';
-const repo=REPO||(location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]+'/'+(location.pathname.split('/')[1]||location.hostname):'');
-const MARKET_TAG='MARKET|v1|';
-let marketIssues=[],marketLoaded=0;
-function fillSellItems(){
- const el=$('sellItem');
- el.innerHTML=S.inv.map((id,n)=>`<option value="${n}">${esc(I[id][0])} — ориентир ${I[id][1].toLocaleString("ru-RU")} ₽</option>`).join('');
- if(!S.inv.length)el.innerHTML='<option value="">Инвентарь пуст</option>';
- $('publish').disabled=!S.inv.length||!repo;
-}
-function publishMarketItem(){
- if(!repo){$('marketNote').textContent='Открой игру на GitHub Pages, чтобы публиковать объявления.';return}
- const n=Number($('sellItem').value),price=Math.floor(Number($('sellPrice').value));
- if(!Number.isInteger(n)||n<0||n>=S.inv.length||!Number.isSafeInteger(price)||price<1){$('marketNote').textContent='Выбери предмет и укажи цену от 1 ₽.';return}
- const itemId=S.inv[n],name=I[itemId][0],nick=(PR.cur||'Игрок').replace(/[|\r\n]/g,' ').slice(0,16);
- const title=`${MARKET_TAG}${itemId}|${price}|${nick}`;
- const body=`Объявление рынка Граффити Дроп\n\nПредмет: ${name}\nЦена: ${price.toLocaleString("ru-RU")} ₽ (игровая цена)\nПродавец в игре: ${nick}\nGitHub: аккаунт, создавший это Issue\n\nЧтобы договориться о покупке, оставьте комментарий к этому Issue. После завершения сделки продавец должен закрыть объявление.\n\n<!-- GDROP_MARKET_V1 item=${itemId} price=${price} -->`;
- window.open(`https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`,'_blank');
- $('marketNote').textContent='Открылось создание объявления на GitHub. Нажми Submit new issue. Предмет пока остаётся в твоём инвентаре.';
-}
-function marketCard(x){
- const a=x.title.split('|');if(a.length<5)return '';
- const item=Number(a[2]),price=Number(a[3]),seller=a.slice(4).join('|');
- if(!Number.isInteger(item)||!I[item]||!Number.isSafeInteger(price)||price<1)return '';
- const same=x.user?.login;
- return `<article class="it" style="--c:${I[item][2]};width:auto;margin:0;padding:10px">${art(item)}<b>${esc(I[item][0])}</b><br><b>${price.toLocaleString('ru-RU')} ₽</b><p class="mute">Продавец: ${esc(seller)} (@${esc(x.user?.login||'unknown')})</p><p class="mute">Объявление #${x.number}</p><button data-market-open="${x.number}">Написать продавцу</button>${same?'<p class="mute">Это ваше объявление</p>':''}</article>`;
-}
-async function loadMarket(force=false){
- if(!repo){$('marketNote').textContent='Рынок игроков доступен на опубликованной странице GitHub Pages.';$('shop').innerHTML='';return}
- if(!force&&Date.now()-marketLoaded<20000)return;
- $('marketNote').textContent='Загружаю объявления игроков…';
- try{
-  const r=await fetch(`https://api.github.com/repos/${repo}/issues?state=open&per_page=100&sort=created&direction=desc`,{headers:{Accept:'application/vnd.github+json'}});
-  if(!r.ok)throw new Error(r.status===403?'GitHub временно ограничил запросы. Попробуй позже.':`GitHub API: ${r.status}`);
-  const rows=await r.json();
-  marketIssues=rows.filter(x=>!x.pull_request&&x.title.startsWith(MARKET_TAG));marketLoaded=Date.now();
-  $('shop').innerHTML=marketIssues.map(marketCard).filter(Boolean).join('')||'<p class="mute">Пока нет объявлений. Игроки могут первыми выставить предмет.</p>';
-  $('marketNote').textContent=`Объявлений игроков: ${marketIssues.length}. Показываются открытые GitHub Issues.`;
- }catch(e){$('marketNote').textContent='Не удалось загрузить рынок: '+e.message;$('shop').innerHTML=''}
-}
-$('shop').addEventListener('click',e=>{
- const b=e.target.closest('[data-market-open]');if(!b)return;
- const x=marketIssues.find(v=>String(v.number)===b.dataset.marketOpen);if(!x)return;
- window.open(`https://github.com/${repo}/issues/${x.number}#issuecomment-new`,'_blank');
-});
-$('newm').onclick=()=>loadMarket(true);
-document.querySelector('nav').addEventListener('click',e=>{if(e.target.closest('[data-t="mkt"]'))loadMarket()});
 let PR={cur:'Игрок',data:{}};
 try{const x=JSON.parse(localStorage.getItem('gdrop_p'));if(x&&x.data)PR=x}catch(e){}
 const esc=t=>String(t).replace(/[&<>"]/g,ch=>'&#'+ch.charCodeAt(0)+';');
@@ -505,7 +455,7 @@ $('upgo').onclick=()=>{
  const d=deal();if(busy||!d.p)return;
  busy=true;const win=Math.random()<d.p,pool=I.map((x,i)=>i).filter(i=>I[i][1]<=d.tier&&I[i][1]>=d.tier*.85),got=pool[Math.floor(Math.random()*pool.length)];
  [...sel].sort((a,b)=>b-a).forEach(n=>S.inv.splice(n,1));sel.clear();
- bump('ups');if(win){S.inv.push(got);bump('got');bump('wins')}save();
+ bump('ups');if(win){addItem(got);bump('got');bump('wins')}save();
  ang+=1800+(((win?Math.random()*d.p*360:d.p*360+Math.random()*(1-d.p)*360)-ang%360)+360)%360;
  $('arrow').style.transform=`rotate(${ang}deg)`;$('upgo').disabled=true;$('umsg').textContent='Крутим…';ticks(3.3);
  setTimeout(()=>{busy=false;draw();$('umsg').textContent=win?`Зашло! ${I[got][0]}`:'Мимо, ставка сгорела';win?show(got):failSound()},3600);
@@ -521,9 +471,9 @@ $('board').insertAdjacentHTML('beforebegin','<p class="line">⚠️ Чтобы �
 $('gift').onclick=()=>{
  const day=new Date().toDateString();if(S.gift==day){$('gift').textContent='🎁 Уже забран, приходи завтра';return}
  const r=Math.random(),v=r<.6?450:r<.9?750:r<.99?2000:5000,a=I.map((x,i)=>i).filter(i=>I[i][1]==v),i=a.length?a[Math.floor(Math.random()*a.length)]:0;
- S.gift=day;S.inv.push(i);bump('got');save();draw();show(i);
+ S.gift=day;addItem(i);bump('got');save();draw();show(i);
 };
-market(true);draw();
+draw();
 </script>
 <style>.tg{flex:1;text-align:center;text-decoration:none;font-weight:700;padding:12px;border-radius:18px;background:#229ed9;color:#fff}</style>
 <script>
@@ -537,7 +487,7 @@ function quests(){
   if(!S.q[k]||S.q[k].key!==pkey(k))S.q[k]={key:pkey(k),base:{...S.st},done:[],prize:false};
   const q=S.q[k];
   for(let i=0;i<n;i++){const t=task(i,c);if(!q.done.includes(i)&&(S.st[t.m]||0)-(q.base[t.m]||0)>=t.need){q.done.push(i);S.m+=pay;changed=true;beep(988,.2)}}
-  if(!q.prize&&q.done.length==n){q.prize=true;S.inv.push(1500);changed=true;if(!busy)show(1500)}
+  if(!q.prize&&q.done.length==n){q.prize=true;addItem(1500);changed=true;if(!busy)show(1500)}
  }
  if(changed){save();if(!busy)draw()}
  if($('qst').hidden)return;
@@ -575,9 +525,17 @@ function friends(){
   return `<div class="friend"><h3>👤 ${esc(f.gh?'@'+f.gh:f.n)}</h3><p class="mute">${f.gh?'с GitHub':'данные от '+new Date(f.at).toLocaleDateString('ru')}</p>${rows}<div class="row"><button data-del="${k}">Удалить</button></div></div>`}).join('')||'<p class="mute">Друзей пока нет</p>';
  if($('frlist')._h!==h){$('frlist')._h=h;$('frlist').innerHTML=h}
 }
-$('myfr').onclick=()=>{$('frout').value=frCode();$('frout').select();navigator.clipboard?.writeText($('frout').value).then(()=>$('frmsg').textContent='Код скопирован, отправь другу',()=>{})};
+$('myfr').onclick=()=>{
+ const link=makeShareUrl(frCode());
+ $('frout').value=link;
+ navigator.clipboard?.writeText(link).then(
+  ()=>$('frmsg').textContent='Ссылка-приглашение скопирована. Отправь её другу.',
+  ()=>$('frmsg').textContent='Скопируй ссылку из поля и отправь её другу'
+ );
+ if(!navigator.clipboard){$('frmsg').textContent='Скопируй ссылку из поля и отправь её другу'}
+};
 $('fradd').onclick=()=>{
- const t=$('frin').value.trim().replace(/^@/,'');let f;
+ let t=$('frin').value.trim().replace(/^@/,'');const sm=t.match(/[#&]gdrop=([^&]+)/);if(sm){try{t=decodeURIComponent(sm[1])}catch(e){}}let f;
  try{if(t.startsWith('FR1.'))f=frRead(t);else if(/^[A-Za-z0-9-]{1,39}$/.test(t))f={gh:t};else throw 0}catch(e){$('frmsg').textContent='Код или ник неверный';return}
  const own=web.find(x=>f.gh&&x[0].toLowerCase()==(PR.cur+' (@'+f.gh+')').toLowerCase());
  if(own||f.id===MYID||(!f.gh&&f.n===PR.cur)){$('frmsg').textContent='Себя в друзья добавить нельзя';return}
@@ -595,9 +553,22 @@ let MYID='';try{MYID=localStorage.getItem('gdrop_id')||''}catch(e){}
 if(!MYID){MYID=Math.random().toString(36).slice(2,10);put('gdrop_id',MYID)}
 const pack=(tag,o)=>{const a=new TextEncoder().encode(JSON.stringify(o));let t='';mix(a).forEach(c=>t+=String.fromCharCode(c));return tag+'.'+btoa(t)+'.'+hash(a)};
 const unpack=(tag,text)=>{const [v,body,h]=text.trim().split('.');const a=mix(Uint8Array.from(atob(body),c=>c.charCodeAt(0)));if(v!=tag||hash(a)!==h)throw 0;return JSON.parse(new TextDecoder().decode(a))};
-const share=(box,note)=>{box.select();navigator.clipboard?.writeText(box.value).then(()=>$(note).textContent='Код скопирован, отправь другу',()=>$(note).textContent='Скопируй код из поля')};
-document.querySelector('nav').insertAdjacentHTML('beforeend','<button data-t="trd">Трейды</button><button data-t="art">Скетчи</button>');
-$('top').insertAdjacentHTML('afterend','<section id="trd" hidden><h3>Отдать предмет</h3><p class="mute">Выбери предмет: он уйдёт из инвентаря и станет кодом для друга.</p><div class="grid" id="tlist"></div><textarea id="tcode" rows="3"></textarea><h3>Принять предмет</h3><textarea id="tin" rows="3" placeholder="Код от друга"></textarea><div class="row"><button id="tget">Принять</button></div><p class="mute" id="tmsg"></p></section><section id="art" hidden><h3>Холст</h3><canvas id="cv" width="300" height="300"></canvas><div class="row" id="pens"></div><div class="row"><button id="thick">Толщина: 4</button><button id="undo">Отменить</button><button id="clr">Очистить</button></div><div class="row"><button id="sksend">Код для друга</button><button id="skpic">Отправить картинку</button></div><textarea id="skcode" rows="3" placeholder="Сюда вставь код скетча от друга"></textarea><div class="row"><button id="skopen">Открыть скетч друга</button></div><p class="mute" id="skmsg"></p></section>');
+
+function makeShareUrl(payload){
+ const base=location.href.split('#')[0];
+ return base+'#gdrop='+encodeURIComponent(payload);
+}
+const share=(box,note)=>{
+ const link=makeShareUrl(box.value);
+ navigator.clipboard?.writeText(link).then(
+  ()=>$(note).textContent='Ссылка скопирована. Отправь её другу — он откроет предмет или скетч прямо в игре.',
+  ()=>{box.value=link;box.select();$(note).textContent='Скопируй ссылку из поля и отправь другу'}
+ );
+ if(!navigator.clipboard){box.value=link;box.select();$(note).textContent='Скопируй ссылку из поля и отправь другу'}
+};
+
+document.querySelector('nav').insertAdjacentHTML('beforeend','<button data-t="trd">Обмены</button><button data-t="art">Скетчи</button>');
+$('top').insertAdjacentHTML('afterend','<section id="trd" hidden><h3>Предложить предмет для обмена</h3><p class="mute">Выбери предмет — игра создаст ссылку. Друг откроет её и сможет принять предмет прямо в игре.</p><div class="grid" id="tlist"></div><textarea id="tcode" rows="3"></textarea><h3>Получить предмет по ссылке</h3><textarea id="tin" rows="3" placeholder="Ссылка или данные обмена от друга"></textarea><div class="row"><button id="tget">Принять</button></div><p class="mute" id="tmsg"></p></section><section id="art" hidden><h3>Холст</h3><canvas id="cv" width="300" height="300"></canvas><div class="row" id="pens"></div><div class="row"><button id="thick">Толщина: 4</button><button id="undo">Отменить</button><button id="clr">Очистить</button></div><div class="row"><button id="sksend">Ссылка на скетч</button><button id="skpic">Отправить картинку</button></div><textarea id="skcode" rows="3" placeholder="Сюда вставь код скетча от друга"></textarea><div class="row"><button id="skopen">Открыть скетч друга</button></div><p class="mute" id="skmsg"></p></section>');
 let tp=0,pick=-1;
 function trade(){
  if($('trd').hidden)return;
@@ -609,11 +580,11 @@ function trade(){
 $('trd').addEventListener('click',e=>{
  const g=e.target.closest('[data-give]'),q=e.target.closest('[data-tp]');
  if(q){tp+=+q.dataset.tp;pick=-1}
- if(g&&!busy){const n=+g.dataset.give;if(n!==pick){pick=n;$('tmsg').textContent='Нажми ещё раз, чтобы отдать'}else{const i=S.inv.splice(n,1)[0];pick=-1;$('tcode').value=S.lastTrade=pack('TR1',[i,MYID,Date.now()+Math.random()]);save();share($('tcode'),'tmsg')}}
+ if(g&&!busy){const n=+g.dataset.give;if(n!==pick){pick=n;$('tmsg').textContent='Нажми ещё раз, чтобы подготовить обмен'}else{const i=S.inv.splice(n,1)[0];pick=-1;$('tcode').value=S.lastTrade=pack('TR1',[i,MYID,Date.now()+Math.random()]);save();share($('tcode'),'tmsg')}}
  trade();
 });
 $('tget').onclick=()=>{
- try{const [i,from_,uid]=unpack('TR1',$('tin').value);if(from_===MYID){$('tmsg').textContent='Это твой же код';return}S.used=S.used||[];if(S.used.includes(uid)){$('tmsg').textContent='Этот код уже использован';return}if(!I[i])throw 0;S.used.push(uid);S.inv.push(i);save();$('tin').value='';$('tmsg').textContent='Получено: '+I[i][0];show(i)}catch(e){$('tmsg').textContent='Код неверный'}
+ try{let incoming=$('tin').value.trim();const sm=incoming.match(/[#&]gdrop=([^&]+)/);if(sm)incoming=decodeURIComponent(sm[1]);const [i,from_,uid]=unpack('TR1',incoming);if(from_===MYID){$('tmsg').textContent='Это твой же код';return}S.used=S.used||[];if(S.used.includes(uid)){$('tmsg').textContent='Этот код уже использован';return}if(!I[i])throw 0;S.used.push(uid);addItem(i);save();$('tin').value='';$('tmsg').textContent='Получено: '+I[i][0];show(i)}catch(e){$('tmsg').textContent='Код неверный'}
 };
 const cx=$('cv').getContext('2d'),PENS=['#ffffff','#ff2e63','#ffd23f','#39ff14','#1f7bff','#b04bff','#000000'];
 let lines=[],cur=null,pen=0,wid=4;
@@ -628,6 +599,41 @@ $('thick').onclick=()=>{wid=wid>=16?2:wid*2;$('thick').textContent='Толщин
 $('undo').onclick=()=>{lines.pop();redraw()};$('clr').onclick=()=>{lines=[];redraw()};
 $('sksend').onclick=()=>{$('skcode').value=pack('SK1',lines);share($('skcode'),'skmsg')};
 $('skopen').onclick=()=>{try{const l=unpack('SK1',$('skcode').value);if(!l.every(a=>Array.isArray(a)&&a.every(Number.isFinite)))throw 0;lines=l;redraw();$('skmsg').textContent='Скетч открыт'}catch(e){$('skmsg').textContent='Код неверный'}};
+function importSharedLink(){
+ let raw=location.hash.match(/(?:^#|&)gdrop=([^&]+)/);
+ if(!raw)return;
+ let payload;
+ try{payload=decodeURIComponent(raw[1])}catch(e){return}
+ try{
+  if(payload.startsWith('FR1.')){
+   const f=frRead(payload);
+   if(f.id===MYID||(!f.gh&&f.n===PR.cur)){$('frmsg').textContent='Это твоя собственная ссылка';return}
+   S.fr=S.fr||[];
+   if(!S.fr.some(x=>x.id===f.id||(f.gh&&x.gh===f.gh))){
+    S.fr.push(f);save();
+   }
+   $('frmsg').textContent='Друг добавлен по ссылке.';
+   $('frout').value=location.href;
+   friends();
+  }else if(payload.startsWith('TR1.')){
+   $('tin').value=payload;
+   $('tmsg').textContent='Обмен загружен из ссылки. Нажми «Принять», чтобы получить предмет.';
+   $('trd').hidden=false;
+   trade();
+  }else if(payload.startsWith('SK1.')){
+   const l=unpack('SK1',payload);
+   if(!Array.isArray(l)||!l.every(a=>Array.isArray(a)&&a.length>=4&&a.length%2===0&&a.every(Number.isFinite)))throw 0;
+   lines=l;redraw();
+   $('skmsg').textContent='Скетч открыт по ссылке.';
+   $('art').hidden=false;
+  }
+  history.replaceState(null,'',location.href.split('#')[0]);
+ }catch(e){
+  $('skmsg').textContent='Не удалось открыть ссылку: данные повреждены или ссылка устарела.';
+ }
+}
+importSharedLink();
+
 $('skpic').onclick=()=>$('cv').toBlob(b=>{const f=new File([b],'sketch.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else $('skmsg').textContent='Здесь картинку отправить нельзя, используй код'});
 redraw();
 $('open').insertAdjacentHTML('afterbegin','<div class="ny"><h3>🎄 До Нового года</h3><div id="left"></div><div class="row"><button id="nyget" disabled></button></div></div>');
@@ -635,9 +641,9 @@ const NY=new Date(2027,0,1).getTime();
 function tick(){
  const d=Math.max(0,Math.floor((NY-Date.now())/1000));
  $('left').textContent=d?`${Math.floor(d/86400)} д ${Math.floor(d/3600)%24} ч ${Math.floor(d/60)%60} м ${d%60} с`:'С Новым годом!';
- $('nyget').disabled=!!d||!!S.ny;$('nyget').textContent=S.ny?'✅ Подарок получен':(d?'🔒 ':'🎁 ')+'10 000 ₽ игрового баланса и 5 скинов';
+ $('nyget').disabled=!!d||!!S.ny;$('nyget').textContent=S.ny?'✅ Подарок получен':(d?'🔒 Подарок откроется 1 января':'🎁 Забрать новогодний подарок');
 }
-$('nyget').onclick=()=>{if(Date.now()<NY||S.ny||busy)return;S.ny=1;S.m+=10000;const got=[];while(got.length<5){const i=Math.floor(Math.random()*I.length);if(i!=1500)got.push(i)}S.inv.push(...got);save();draw();tick();$('left').textContent='Выпало: '+got.map(i=>I[i][0]).join(', ')};
+$('nyget').onclick=()=>{if(Date.now()<NY||S.ny||busy)return;const crown=I.findIndex(x=>x[0]==='👑 Корона райтера');if(crown<0)return;S.ny=1;S.m+=214000;S.inv.push(crown);bump('got');save();draw();tick();$('left').textContent='🎉 Новогодний подарок получен: 👑 Корона райтера и 214 000 ₽'};
 document.addEventListener('click',e=>{if(e.target.closest('[data-t="trd"]'))trade()});
 tick();setInterval(()=>{tick();trade()},1000);draw();
 </script>
