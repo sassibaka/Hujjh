@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Граффити Дроп</title>
-<meta name="claude:search" content="Шуточная игра с кейсами на тему граффити на виртуальные монеты. Можно открывать кейсы, собирать баллончики и маркеры, продавать их и делать апгрейд.">
+<meta name="claude:search" content="Шуточная игра с кейсами на тему граффити на виртуальные денегы. Можно открывать кейсы, собирать баллончики и маркеры, продавать их и делать апгрейд.">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#17161c;--ink:#f4f1ff;--mute:#9b96ad;--pink:#ff2e88;--lime:#c8ff2e;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -88,14 +88,14 @@ body.noanim *{animation:none!important}
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".28" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></linearGradient></defs></svg>
 <main>
-<header><div><h1>Граффити Дроп</h1><small>версия 16</small></div><div id="money"></div></header>
+<header><div><h1>Граффити Дроп</h1><small>версия 27</small></div><div id="money"></div></header>
 <div class="row"><button id="help">Обучение</button><button id="mute">Звук: вкл</button></div>
 <nav><button data-t="open" class="on">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="inv">Инвентарь</button><button data-t="mkt">Рынок</button><button data-t="games">Игры</button></nav>
 <section id="mkt" hidden><div class="row"><button id="newm">Обновить товары</button></div><div class="grid" id="shop"></div></section>
 <section id="games" hidden>
-<h3>Тэг-тап: лови баллон, 12 попаданий за раунд = предмет за 30</h3><div id="field"><button id="target5" hidden>🎯</button></div><div class="row"><button id="tap">Старт, 15 секунд</button></div>
-<h3>Пять кэпов: ставка 50, приз: предмет за 120</h3><div class="row"><button class="cup">Кэп 1</button><button class="cup">Кэп 2</button><button class="cup">Кэп 3</button><button class="cup">Кэп 4</button><button class="cup">Кэп 5</button></div>
-<h3>Меткий спрей: стоп в зелёной зоне, приз: предмет за 30</h3><div id="bar"><i></i></div><div class="row"><button id="aim">Старт</button></div>
+<h3>Тэг-тап: лови баллон, 12 попаданий за раунд = предмет за 300 ₽</h3><div id="field"><button id="target5" hidden>🎯</button></div><div class="row"><button id="tap">Старт, 15 секунд</button></div>
+<h3>Пять кэпов: ставка 500 ₽, приз: предмет за 600 ₽</h3><div class="row"><button class="cup">Кэп 1</button><button class="cup">Кэп 2</button><button class="cup">Кэп 3</button><button class="cup">Кэп 4</button><button class="cup">Кэп 5</button></div>
+<h3>Меткий спрей: стоп в зелёной зоне, приз: предмет за 300 ₽</h3><div id="bar"><i></i></div><div class="row"><button id="aim">Старт</button></div>
 <p id="gmsg" style="text-align:center"></p>
 </section>
 
@@ -123,6 +123,10 @@ body.noanim *{animation:none!important}
 
 </main>
 <script>
+const RAR=[['Обычный','#a9b0bc',0],['Необычный','#5fd46a',50],['Редкий','#4aa3ff',100],['Эпический','#b56bff',500],['Легендарный','#ffb020',5000],['Мифический','#ff4d5e',50000]];
+const rar=i=>RAR.reduce((a,r,k)=>I[i][1]>=r[2]?k:a,0);
+function rtag(i){const [n,c]=RAR[rar(i)];return `<em style="color:${c}">● ${n}</em>`}
+function R(v){return (v*10).toLocaleString('ru')+' ₽'}
 const I=[['No-name баллон',30,'#8a8a96'],['Kobra 400',60,'#6fb7ff'],['Grog маркер',90,'#3d6bff',1],['Montana Black',120,'#9b5cff'],['Krink K-60',180,'#d14bff',1],['Molotow Premium',250,'#ff2e88'],['Montana Gold',500,'#ff5a36'],['Золотой Molotow',2000,'#ffd23f'],['Набор кэпов',45,'#2fd8b5',3],['Скетчбук',150,'#ff9f1c',4]];
 I[2][3]=2;
 I.push(['Abro баллон',30,'#4caf50'],['Flame Blue',60,'#00b7ff'],['Arton 400',90,'#00d68f'],['MTN 94',120,'#ff7b00'],['Loop Colors',180,'#00e5d1'],['Molotow Belton',250,'#c04bff'],['Sakura Solid',45,'#f1f1f1',1],['Molotow 620PP',90,'#4652e8',1],['Krink K-66',150,'#cfd3dc',1],['OTR Soultip',120,'#e8333a',2],['Валик с краской',45,'#7ed957',5],['Респиратор',150,'#7f8db0',6],['Рюкзак райтера',500,'#3fa66a',7],['Хромовый баллон',500,'#cfe3ff'],['Алмазный Molotow',2000,'#6ff6ff']);
@@ -147,7 +151,7 @@ let S={m:1000,inv:[]},cs=0,busy=false,from=-1,to=-1,rot=0;
 try{const s=JSON.parse(localStorage.getItem('gdrop'));if(s&&Array.isArray(s.inv))S=s}catch(e){}
 const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem('gdrop',JSON.stringify(S))}catch(e){}};
-const card=(i,extra='',attr='')=>`<div class="it ${extra}" style="--c:${I[i][2]}" ${attr}>${art(i)}${I[i][0]}<br><b>${I[i][1]}</b></div>`;
+const card=(i,extra='',attr='')=>`<div class="it ${extra}" style="--c:${I[i][2]}" ${attr}>${art(i)}${I[i][0]}<br>${rtag(i)}<br><b>${R(I[i][1])}</b></div>`;
 const COL=[['Лайм','#b6ff3b'],['Малина','#ff2e63'],['Лёд','#9fe8ff'],['Уголь','#55555f'],['Мандарин','#ff8c1a'],['Фиалка','#8f5bff'],['Мята','#4dffc3'],['Кирпич','#b5482f'],['Лимон','#ffe83d'],['Океан','#1f7bff'],['Фуксия','#ff3df0'],['Олива','#8a9a2f'],['Снег','#eef2ff'],['Вишня','#c4123f'],['Бирюза','#12c9c9']];
 [['Kobra',60,0],['Grog',90,2],['MTN 94',120,0],['Krink',180,1],['Montana Gold',500,0]].forEach(([n,p,t])=>COL.forEach(([k,h])=>I.push([n+' '+k,p,h,t])));
 C.forEach(c=>{const w=c[2];c[2]=I.map(x=>(w[I.findIndex(y=>y[1]==x[1])]||0)/I.filter(y=>y[1]==x[1]).length)});
@@ -168,16 +172,16 @@ document.getElementById('help').onclick=()=>{
 };
 function show(i){winSound();if(auto)return;
  const o=document.createElement('div');o.id='pop';o.style.setProperty('--c',I[i][2]);
- o.innerHTML=`<div class="rays"></div><div class="box">${art(i)}<h2>${I[i][0]}</h2><p>${I[i][1]} монет</p><button class="go">Забрать</button></div>`+Array.from({length:14},()=>`<i style="left:${Math.random()*100}%;background:hsl(${Math.random()*360} 100% 62%);animation-delay:${Math.random()}s"></i>`).join('');
+ o.innerHTML=`<div class="rays"></div><div class="box">${art(i)}<h2>${I[i][0]}</h2><p>${R(I[i][1])}</p><button class="go">Забрать</button></div>`+Array.from({length:14},()=>`<i style="left:${Math.random()*100}%;background:hsl(${Math.random()*360} 100% 62%);animation-delay:${Math.random()}s"></i>`).join('');
  o.querySelector('button').onclick=()=>o.remove();document.body.append(o);
 }
 function roll(w){let r=Math.random()*w.reduce((a,b)=>a+b);return w.findIndex(x=>(r-=x)<0)}
 const chance=()=>from<0||to<0||!S.inv.length?0:Math.min(.9,I[S.inv[from]][1]/I[to][1]*.95);
 const P={};['odds','mine','target','bag'].forEach(id=>Object.defineProperty(P,id,{set(h){const e=document.getElementById(id);if(e.closest('section').hidden||e._h===h)return;e._h=h;e.innerHTML=h}}));
 function draw(){
- $('money').textContent=S.m+' монет';
+ $('money').textContent=S.m+' денег';
  const c=C[cs],sum=c[2].reduce((a,b)=>a+b);
- $('cases').innerHTML=C.map((x,n)=>`<button data-c="${n}" class="${n==cs?'on':''}">${x[0]}<br>${x[1]}</button>`).join('');
+ $('cases').innerHTML=C.map((x,n)=>`<button data-c="${n}" class="${n==cs?'on':''}">${x[0]}<br>${R(x[1])}</button>`).join('');
  $('spin').disabled=busy||S.m<c[1];
  P.odds=c[2].map((w,i)=>w?card(i,'','title=""').replace('</b>',`</b><br><span class="mute">${+(w/sum*100).toFixed(2)}%</span>`):'').join('');
  P.mine=S.inv.map((i,n)=>card(i,n==from?'on':'',`data-f="${n}"`)).join('')||'<span class="mute">Пусто. Сначала открой кейс.</span>';
@@ -195,14 +199,14 @@ $('spin').onclick=()=>{
  const c=C[cs];if(busy||S.m<c[1])return;
  busy=true;S.m-=c[1];bump('spins');bump('got');
  const got=roll(c[2]);S.inv.push(got);save();draw();
- if(fast){busy=false;$('msg').textContent=`Выпало: ${I[got][0]} за ${I[got][1]}`;draw();show(got);return}
+ if(fast){busy=false;$('msg').textContent=`Выпало: ${I[got][0]} за ${R(I[got][1])}`;draw();show(got);return}
  const s=$('strip');
  s.innerHTML=Array.from({length:40},(_,n)=>card(n==34?got:roll(c[2]))).join('');
  s.style.transition='none';s.style.transform='translateX(0)';s.offsetWidth;
  const x=34*102+51-s.parentNode.clientWidth/2+(Math.random()*70-35);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{s.style.transition='transform 3.9s cubic-bezier(.1,.7,.1,1)';s.style.transform=`translate3d(${-x}px,0,0)`}));
  $('msg').textContent='Крутим…';ticks(3.8);
- setTimeout(()=>{busy=false;$('msg').textContent=`Выпало: ${I[got][0]} за ${I[got][1]}`;draw();show(got)},4100);
+ setTimeout(()=>{busy=false;$('msg').textContent=`Выпало: ${I[got][0]} за ${R(I[got][1])}`;draw();show(got)},4100);
 };
 $('upgo').onclick=()=>{
  const p=chance();if(busy||!p)return;
@@ -231,14 +235,14 @@ $('sellall').onclick=()=>{if(busy)return;bump('sold',S.inv.length);bump('earn',S
 let fast=false,auto=false,offers=[],tapEnd=0,aimT=0,pos=0;
 const say=(t,win)=>{$('gmsg').textContent=t;if(win)beep(988,.2)};
 const pay=n=>{S.m+=n;save();draw()};
-let hits=0;const give=v=>{const a=I.map((x,i)=>i).filter(i=>I[i][1]==v),i=a[Math.floor(Math.random()*a.length)];S.inv.push(i);bump('got');bump('games');save();draw();say('Выпал '+I[i][0]+'! Продай в инвентаре',true)};
+let hits=0;const give=v=>{const a=I.map((x,i)=>i).filter(i=>i!=1500&&Math.abs(I[i][1]-v)<=v*.3),i=a[Math.floor(Math.random()*a.length)];S.inv.push(i);bump('got');bump('games');save();draw();say('Выпал '+I[i][0]+'! Продай в инвентаре',true)};
 $('fast').onclick=e=>{fast=!fast;e.target.textContent='Пропуск: '+(fast?'вкл':'выкл')};
 const setAuto=v=>{auto=v;$('auto').textContent='Авто: '+(v?'вкл':'выкл')};
 $('auto').onclick=()=>setAuto(!auto);
 setInterval(()=>{if(!auto||busy||document.getElementById('pop'))return;if(S.m<C[cs][1])setAuto(false);else $('spin').click()},700);
 function market(fresh){
  if(fresh)offers=Array.from({length:6},()=>{const i=Math.floor(Math.random()*I.length)||0;return[i==1500?0:i,Math.ceil(I[i==1500?0:i][1]*(1.05+Math.random()*.4))]});
- $('shop').innerHTML=offers.map(([i,p],n)=>card(i,'',`data-b="${n}"`).replace('</b>',`</b><br>купить: ${p}`)).join('')||'Всё раскупили';
+ $('shop').innerHTML=offers.map(([i,p],n)=>card(i,'',`data-b="${n}"`).replace('</b>',`</b><br>купить: ${R(p)}`)).join('')||'Всё раскупили';
 }
 market(true);
 $('newm').onclick=()=>market(true);
@@ -247,7 +251,7 @@ const move=()=>{const t=$('target5');t.style.left=Math.random()*80+'%';t.style.t
 $('tap').onclick=()=>{hits=0;tapEnd=Date.now()+15000;$('tap').disabled=true;$('target5').hidden=false;move();say('Лови!');setTimeout(()=>{$('target5').hidden=true;$('tap').disabled=false;say('Время вышло')},15000)};
 setInterval(()=>{if(Date.now()<tapEnd)move()},800);
 $('target5').onclick=()=>{if(Date.now()<tapEnd){if(++hits==12)give(30);move()}};
-document.querySelectorAll('.cup').forEach(b=>b.onclick=()=>{if(S.m<50)return say('Не хватает монет');const w=Math.random()<1/5;pay(-50);if(w)give(120);else say('Пусто, минус 50')});
+document.querySelectorAll('.cup').forEach(b=>b.onclick=()=>{if(S.m<50)return say('Не хватает денег');const w=Math.random()<1/5;pay(-50);if(w)give(60);else say('Пусто, минус 500 ₽')});
 $('aim').onclick=()=>{
  if(aimT){clearInterval(aimT);aimT=0;$('aim').textContent='Старт';const w=pos>=46&&pos<=54;if(w)give(30);else say('Мимо');return}
  $('aim').textContent='Стоп';let d=3;pos=0;aimT=setInterval(()=>{pos+=d;if(pos>=99||pos<=0)d=-d;$('bar').firstChild.style.left=pos+'%'},20);
@@ -267,6 +271,9 @@ for(let k=0;I.length<10000;k++){const x=I[100+k%1400];I.push([x[0]+' · '+ED[Mat
 const bk=x=>TIERS.find(t=>t>=x[1])||x[1];
 [['Заправка Molotow',9],['Заправка Grog',9],['Заправка Krink',9],['Заправка OTR',9],['Перо круглое',10],['Перо скошенное',10],['Перо широкое',10],['Корпус Molotow Transformer',11],['Пустышка Molotow',12],['Пустышка Grog',12]].forEach(([n,t],l)=>COL.forEach(([k,h],v)=>I.push([n+' '+k,TIERS[(l+v)%8],h,t])));
 [['Новогодний баллон',0],['Снежный маркер',1],['Ёлочный шар',13],['Подарок райтера',14]].forEach(([n,t],l)=>COL.forEach(([k,h],v)=>I.push([n+' '+k,[500,1000,2000,5000,10000,50000,100000][(l+v)%7],h,t,1])));
+const OLD=[2000,5000,10000,20000,30000,50000,75000,100000,150000,200000,300000,500000,750000,1000000];
+for(let k=0,n=20000-I.length;k<n;k++){const x=I[100+k%1400],t=k-(n-300);const [tag,v]=t<0?['Особый тираж',OLD[k%14]]:t<150?['Божественный тираж',[5000000,7000000,10000000,15000000][t%4]]:t<250?['Космический тираж',[20000000,30000000,50000000,70000000][t%4]]:['Запредельный тираж',100000000];I.push([x[0]+' · '+tag+' №'+(k+1),v,x[2],x[3]])}
+I[1500][1]=2000000;
 const hc={};
 const cnt={};I.forEach(x=>{const t=bk(x),m=x[4]?hc:cnt;m[t]=(m[t]||0)+1});
 C.length=0;
@@ -291,7 +298,7 @@ function list(id,arr,fn,empty){
 }
 draw=()=>{
  const have=new Set(S.col);S.inv.forEach(i=>have.add(i));if(have.size!=S.col.length){S.col=[...have];save()}
- $('money').textContent=S.m.toLocaleString('ru')+' монет';
+ $('money').textContent=R(S.m);
  const c=C[cs];
  $('cases').innerHTML=C.map((x,n)=>`<button data-c="${n}" class="${n==cs?'on':''}">${x[0]}<br>${x[1]}</button>`).join('');
  $('spin').disabled=busy||S.m<c[1];
@@ -325,7 +332,7 @@ const keep=()=>put('gdrop_p',JSON.stringify(PR));
 function bump(k,n=1){S.st=S.st||{};S.st[k]=(S.st[k]||0)+n}
 const M=[['Капитал','worth'],['Коллекция','col'],['Кейсы','spins'],['Апгрейды','ups'],['Продано','sold'],['Выбито','got'],['Время','time']];
 const stats=x=>({worth:x.m+x.inv.reduce((a,i)=>a+I[i][1],0),col:(x.col||[]).length,...Object.fromEntries(M.slice(2).map(m=>[m[1],(x.st||{})[m[1]]||0]))});
-const fmt=(k,v)=>k=='time'?`${Math.floor(v/3600)} ч ${Math.floor(v/60)%60} мин ${v%60} с`:v.toLocaleString('ru');
+const fmt=(k,v)=>k=='worth'?R(v):k=='time'?`${Math.floor(v/3600)} ч ${Math.floor(v/60)%60} мин ${v%60} с`:v.toLocaleString('ru');
 document.querySelector('nav').insertAdjacentHTML('beforeend','<button data-t="pro">Профиль</button><button data-t="top">Топ</button>');
 $('cfg').insertAdjacentHTML('afterend','<section id="pro" hidden><h3>Профиль</h3><div id="me"></div><div class="row wrap" id="profs"></div><input type="text" id="nick" maxlength="16" placeholder="Новый ник"><div class="row"><button id="mk">Сохранить ник (только один раз)</button></div></section><section id="top" hidden><div class="row wrap" id="metrics"></div><div id="board"></div><div class="row"><button id="send">Отправить результат на GitHub</button></div><p class="mute" id="tnote"></p></section>');
 let metric='worth',web=[],loaded=0;
@@ -396,22 +403,24 @@ paintTheme();
 <script>
 const sel=new Set();let mult=2;
 function deal(){
- const stake=[...sel].reduce((a,n)=>a+(S.inv[n]===undefined?0:I[S.inv[n]][1]),0),tier=TIERS.find(t=>t>=stake*mult)||1000000;
+ const stake=[...sel].reduce((a,n)=>a+(S.inv[n]===undefined?0:I[S.inv[n]][1]),0),tier=TIERS.find(t=>t>=stake*mult)||100000000;
  return{stake,tier,p:stake&&tier>stake?Math.min(.9,stake*.95/tier):0};
 }
 function upDraw(inv){
  const d=deal();
- $('mults').innerHTML=[1.5,2,5,10].map(m=>`<button data-x="${m}" class="${m==mult?'on':''}">x${m}</button>`).join('');
+ const seen=new Set(),opts=[1.5,2,5,10].filter(m=>{const t=TIERS.find(t=>t>=d.stake*m)||1000000;if(d.stake&&(t<=d.stake||seen.has(t)))return false;seen.add(t);return true});
+ if(d.stake&&opts.length&&!opts.includes(mult)){mult=opts[0];return upDraw(inv)}
+ $('mults').innerHTML=(d.stake?opts:[1.5,2,5,10]).map(m=>`<button data-x="${m}" class="${m==mult?'on':''}">x${m}</button>`).join('');
  list('mine',inv,n=>card(S.inv[n],sel.has(n)?'on':'',`data-u="${n}"`),'Сначала открой кейс');
  $('pct').textContent=Math.round(d.p*100)+'%';
  $('wheel').style.background=`conic-gradient(var(--lime) ${d.p*360}deg,#1c1c1f 0)`;
  $('upgo').disabled=busy||!d.p;
- if(!busy)$('umsg').textContent=d.stake?(d.p?`Ставка ${d.stake}. Приз: ??? до ${d.tier}`:'Дороже приза уже нет'):'Выбери предметы';
+ if(!busy)$('umsg').textContent=d.stake?(d.p?`Ставка ${R(d.stake)}. Приз: ??? до ${R(d.tier)}`:'Дороже приза уже нет'):'Выбери предметы';
 }
 let ang=0;
 $('upgo').onclick=()=>{
  const d=deal();if(busy||!d.p)return;
- busy=true;const win=Math.random()<d.p,pool=I.map((x,i)=>i).filter(i=>I[i][1]<=d.tier&&I[i][1]>=d.tier*.85),got=pool[Math.floor(Math.random()*pool.length)];
+ busy=true;const win=Math.random()<d.p,pool=I.map((x,i)=>i).filter(i=>I[i][1]<=d.tier&&I[i][1]>=d.tier*.7),got=pool[Math.floor(Math.random()*pool.length)];
  [...sel].sort((a,b)=>b-a).forEach(n=>S.inv.splice(n,1));sel.clear();
  bump('ups');if(win){S.inv.push(got);bump('got');bump('wins')}save();
  ang+=1800+(((win?Math.random()*d.p*360:d.p*360+Math.random()*(1-d.p)*360)-ang%360)+360)%360;
@@ -428,7 +437,7 @@ $('open').insertAdjacentHTML('beforebegin','<div class="row"><a class="tg" href=
 $('board').insertAdjacentHTML('beforebegin','<p class="line">⚠️ Чтобы попасть в общий топ, нужно отправить результат на GitHub. Без этого другие тебя не увидят.</p>');
 $('gift').onclick=()=>{
  const day=new Date().toDateString();if(S.gift==day){$('gift').textContent='🎁 Уже забран, приходи завтра';return}
- const r=Math.random(),v=r<.6?120:r<.9?500:r<.99?2000:10000,a=I.map((x,i)=>i).filter(i=>I[i][1]==v),i=a[Math.floor(Math.random()*a.length)];
+ const r=Math.random(),v=r<.6?120:r<.9?500:r<.99?2000:10000,a=I.map((x,i)=>i).filter(i=>i!=1500&&Math.abs(I[i][1]-v)<=v*.3),i=a[Math.floor(Math.random()*a.length)];
  S.gift=day;S.inv.push(i);bump('got');save();draw();show(i);
 };
 market(true);draw();
@@ -449,7 +458,7 @@ function quests(){
  }
  if(changed){save();if(!busy)draw()}
  if($('qst').hidden)return;
- const h=PER.map(([k,title,n,pay,c])=>{const q=S.q[k];return `<h3>${title}: ${q.done.length} из ${n}</h3><p class="mute">+${pay} монет за задание, за все сразу 👑 Корона райтера (2 000 000)</p>`+Array.from({length:n},(_,i)=>{const t=task(i,c),have=Math.max(0,Math.min(t.need,(S.st[t.m]||0)-(q.base[t.m]||0))),d=t.m=='time'?60:1;return `<p class="line"><span>${q.done.includes(i)?'✅ ':''}${t.name}: ${t.need/d}</span><b>${q.done.includes(i)?t.need/d:Math.floor(have/d)}/${t.need/d}</b></p>`}).join('')}).join('');
+ const h=PER.map(([k,title,n,pay,c])=>{const q=S.q[k];return `<h3>${title}: ${q.done.length} из ${n}</h3><p class="mute">+${R(pay)} за задание, за все сразу 👑 Корона райтера (20 000 000 ₽)</p>`+Array.from({length:n},(_,i)=>{const t=task(i,c),have=Math.max(0,Math.min(t.need,(S.st[t.m]||0)-(q.base[t.m]||0))),d=t.m=='time'?60:t.m=='earn'?.1:1;return `<p class="line"><span>${q.done.includes(i)?'✅ ':''}${t.name}: ${t.need/d}</span><b>${q.done.includes(i)?t.need/d:Math.floor(have/d)}/${t.need/d}</b></p>`}).join('')}).join('');
  if($('qst')._h!==h){$('qst')._h=h;$('qst').innerHTML=h}
 }
 document.querySelector('nav').insertAdjacentHTML('beforeend','<button data-t="qst">Задания</button>');
@@ -478,7 +487,7 @@ function friends(){
  const me=stats(S);
  const h=(S.fr||[]).map((f,k)=>{
   const w=f.gh&&web.find(x=>x[0].toLowerCase().endsWith('(@'+f.gh.toLowerCase()+')')),v=f.gh?w&&w[1]:f.v;
-  const short=(m,x)=>m=='time'?(x>=3600?Math.floor(x/3600)+' ч '+Math.floor(x/60)%60+' м':Math.floor(x/60)+' м '+x%60+' с'):x<1e6?x.toLocaleString('ru'):new Intl.NumberFormat('ru',{notation:'compact',maximumFractionDigits:1}).format(x);
+  const short=(m,x)=>m=='worth'&&x<1e5?R(x):m=='time'?(x>=3600?Math.floor(x/3600)+' ч '+Math.floor(x/60)%60+' м':Math.floor(x/60)+' м '+x%60+' с'):x<1e6?x.toLocaleString('ru'):new Intl.NumberFormat('ru',{notation:'compact',maximumFractionDigits:1}).format(m=='worth'?x*10:x)+(m=='worth'?' ₽':'');
   const rows=v?`<div class="cmp head"><span></span><b>Ты</b><b>Друг</b></div>`+M.map(([n,m])=>{const t=Number(v[m])||0;return `<div class="cmp"><span>${n}</span><b class="${me[m]>t?'lead':''}">${short(m,me[m])}</b><b class="${t>me[m]?'lead':''}">${short(m,t)}</b></div>`}).join(''):'<p class="mute">Пока нет результата на GitHub</p>';
   return `<div class="friend"><h3>👤 ${esc(f.gh?'@'+f.gh:f.n)}</h3><p class="mute">${f.gh?'с GitHub':'данные от '+new Date(f.at).toLocaleDateString('ru')}</p>${rows}<div class="row"><button data-del="${k}">Удалить</button></div></div>`}).join('')||'<p class="mute">Друзей пока нет</p>';
  if($('frlist')._h!==h){$('frlist')._h=h;$('frlist').innerHTML=h}
@@ -504,7 +513,7 @@ if(!MYID){MYID=Math.random().toString(36).slice(2,10);put('gdrop_id',MYID)}
 const pack=(tag,o)=>{const a=new TextEncoder().encode(JSON.stringify(o));let t='';mix(a).forEach(c=>t+=String.fromCharCode(c));return tag+'.'+btoa(t)+'.'+hash(a)};
 const unpack=(tag,text)=>{const [v,body,h]=text.trim().split('.');const a=mix(Uint8Array.from(atob(body),c=>c.charCodeAt(0)));if(v!=tag||hash(a)!==h)throw 0;return JSON.parse(new TextDecoder().decode(a))};
 const share=(box,note)=>{box.select();navigator.clipboard?.writeText(box.value).then(()=>$(note).textContent='Код скопирован, отправь другу',()=>$(note).textContent='Скопируй код из поля')};
-document.querySelector('nav').insertAdjacentHTML('beforeend','<button data-t="trd">Трейды</button><button data-t="art">Скетчи</button>');
+document.querySelector('nav').insertAdjacentHTML('beforeend','<button data-t="trd">Обмены</button><button data-t="art">Скетчи</button>');
 $('top').insertAdjacentHTML('afterend','<section id="trd" hidden><h3>Отдать предмет</h3><p class="mute">Выбери предмет: он уйдёт из инвентаря и станет кодом для друга.</p><div class="grid" id="tlist"></div><textarea id="tcode" rows="3"></textarea><h3>Принять предмет</h3><textarea id="tin" rows="3" placeholder="Код от друга"></textarea><div class="row"><button id="tget">Принять</button></div><p class="mute" id="tmsg"></p></section><section id="art" hidden><h3>Холст</h3><canvas id="cv" width="300" height="300"></canvas><div class="row" id="pens"></div><div class="row"><button id="thick">Толщина: 4</button><button id="undo">Отменить</button><button id="clr">Очистить</button></div><div class="row"><button id="sksend">Код для друга</button><button id="skpic">Отправить картинку</button></div><textarea id="skcode" rows="3" placeholder="Сюда вставь код скетча от друга"></textarea><div class="row"><button id="skopen">Открыть скетч друга</button></div><p class="mute" id="skmsg"></p></section>');
 let tp=0,pick=-1;
 function trade(){
@@ -521,7 +530,7 @@ $('trd').addEventListener('click',e=>{
  trade();
 });
 $('tget').onclick=()=>{
- try{const [i,from_,uid]=unpack('TR1',$('tin').value);if(from_===MYID){$('tmsg').textContent='Это твой же код';return}S.used=S.used||[];if(S.used.includes(uid)){$('tmsg').textContent='Этот код уже использован';return}if(!I[i])throw 0;S.used.push(uid);S.inv.push(i);save();$('tin').value='';$('tmsg').textContent='Получено: '+I[i][0];show(i)}catch(e){$('tmsg').textContent='Код неверный'}
+ try{const [i,from_,uid]=unpack('TR1',$('tin').value);if(from_===MYID){$('tmsg').textContent='Это твой же код';return}S.used=[...new Set([...(S.used||[]),...JSON.parse(localStorage.getItem('gdrop_used')||'[]')])];if(S.used.includes(uid)){$('tmsg').textContent='Этот код уже использован';return}if(!I[i])throw 0;S.used.push(uid);put('gdrop_used',JSON.stringify(S.used));S.inv.push(i);save();$('tin').value='';$('tmsg').textContent='Получено: '+I[i][0];show(i)}catch(e){$('tmsg').textContent='Код неверный'}
 };
 const cx=$('cv').getContext('2d'),PENS=['#ffffff','#ff2e63','#ffd23f','#39ff14','#1f7bff','#b04bff','#000000'];
 let lines=[],cur=null,pen=0,wid=4;
@@ -543,12 +552,168 @@ const NY=new Date(2027,0,1).getTime();
 function tick(){
  const d=Math.max(0,Math.floor((NY-Date.now())/1000));
  $('left').textContent=d?`${Math.floor(d/86400)} д ${Math.floor(d/3600)%24} ч ${Math.floor(d/60)%60} м ${d%60} с`:'С Новым годом!';
- $('nyget').disabled=!!d||!!S.ny;$('nyget').textContent=S.ny?'✅ Подарок получен':(d?'🔒 ':'🎁 ')+'10 000 монет и 5 скинов';
+ $('nyget').disabled=!!d||!!S.ny;$('nyget').textContent=S.ny?'✅ Подарок получен':(d?'🔒 ':'🎁 ')+'Секретный подарок';
 }
-$('nyget').onclick=()=>{if(Date.now()<NY||S.ny||busy)return;S.ny=1;S.m+=10000;const got=[];while(got.length<5){const i=Math.floor(Math.random()*I.length);if(i!=1500)got.push(i)}S.inv.push(...got);save();draw();tick();$('left').textContent='Выпало: '+got.map(i=>I[i][0]).join(', ')};
+$('nyget').onclick=()=>{if(Date.now()<NY||S.ny||busy)return;S.ny=1;S.m+=21400;S.inv.push(1500);save();draw();tick();show(1500);$('left').textContent='Секрет раскрыт: Корона райтера и 214 000 ₽!'};
 document.addEventListener('click',e=>{if(e.target.closest('[data-t="trd"]'))trade()});
 tick();setInterval(()=>{tick();trade()},1000);draw();
 </script>
 <style>#cv{display:block;width:100%;aspect-ratio:1;border-radius:18px;touch-action:none}.ny{border:1px solid #ffffff33;border-radius:20px;padding:0 12px;margin-bottom:12px;background:linear-gradient(160deg,#0d2b1c,#2b0a10);text-align:center}#left{font:700 18px Unbounded,sans-serif}</style>
+<script>
+const SITE=location.hostname.endsWith('github.io')?location.origin+location.pathname:'';
+const toLink=(id,k)=>{const e=$(id),v=e.value;if(SITE&&/^(FR1|TR1|SK1)\./.test(v)){e.value=SITE+'#'+k+'='+encodeURIComponent(v);navigator.clipboard?.writeText(e.value).catch(()=>{})}};
+const unlink=t=>{t=t.trim();const h=t.indexOf('#');return h<0?t:decodeURIComponent(t.slice(t.indexOf('=',h)+1))};
+const BOX={fr:['frin','fradd','fr'],tr:['tin','tget','trd'],sk:['skcode','skopen','art']};
+Object.values(BOX).forEach(([inp,btn])=>{const old=$(btn).onclick;$(btn).onclick=e=>{try{$(inp).value=unlink($(inp).value)}catch(x){}old(e)}});
+$('myfr').addEventListener('click',()=>toLink('frout','fr'));
+$('sksend').addEventListener('click',()=>toLink('skcode','sk'));
+$('trd').addEventListener('click',()=>toLink('tcode','tr'));
+setInterval(()=>toLink('tcode','tr'),1000);
+function openLink(){
+ const m=/^#(fr|tr|sk)=(.+)$/.exec(location.hash);if(!m||busy)return;
+ const [inp,btn,tab]=BOX[m[1]];history.replaceState(null,'',location.pathname);
+ document.querySelector(`nav [data-t="${tab}"]`).click();$(inp).value=decodeURIComponent(m[2]);$(btn).click();
+}
+addEventListener('hashchange',openLink);openLink();
+const HELP=[['Кейсы','Выбери кейс и жми «Открыть». «Пропуск» показывает приз сразу, «Авто» крутит само, пока хватает денег.'],['Апгрейд','Отметь один или несколько предметов и выбери множитель. Приз случайный. Мимо — ставка сгорает.'],['Инвентарь','Нажми на предмет, чтобы продать. Есть кнопка «Продать всё».'],['Рынок','Шесть случайных товаров. Список можно обновлять.'],['Игры','Тэг-тап, пять кэпов и меткий спрей дают предметы.'],['Коллекция','Всё, что ты когда-либо получал. Есть фильтры.'],['Настройки','Темы, свои обои, анимации, код прогресса и сброс.'],['Профиль','Ник задаётся один раз. Тут вся статистика.'],['Топ','Сравнение по разным счётчикам. В общий топ: «Отправить результат на GitHub».'],['Задания','Дневные и недельные. Награда приходит сама, за все сразу — Корона райтера.'],['Друзья','Отправь свою ссылку или код. Друг открывает её, и ты у него в друзьях. Чтобы он был у тебя, пусть пришлёт свою.'],['Обмены','Нажми на предмет два раза — получишь ссылку. Друг открывает и забирает предмет.'],['Скетчи','Нарисуй и отправь ссылку, код или картинку.'],['Новый год','Праздничные кейсы, отсчёт и секретный подарок 1 января.'],['Звук и Telegram','Звук выключается кнопкой сверху, ссылка на канал на вкладке «Кейсы». Там же подарок дня.']];
+$('help').onclick=()=>{const o=document.createElement('div');o.id='pop';o.innerHTML='<div class="guide"><h2>Как играть</h2>'+HELP.map(([a,b])=>`<p><b>${a}.</b> ${b}</p>`).join('')+'<button class="go">Понятно</button></div>';o.querySelector('button').onclick=()=>o.remove();document.body.append(o)};
+</script>
+<script>
+const BASE=[550,400,700,300,500,250,1500,4500,40,750,100,350,300];
+I.forEach((x,i)=>{
+ const n=x[0],t=x[3]||0;if(x[4]||n.includes(' · ')||/Корона|Золотой|Алмазный/.test(n))return;
+ let r=BASE[t]||500;
+ if(t==0)r=/Kobra/.test(n)?450:/MTN/.test(n)?360:/Black/.test(n)?650:/Gold/.test(n)?750:/Molotow|Belton/.test(n)?700:550;
+ if(t==1&&/Krink/.test(n))r=1200;if(/127/.test(n))r=350;if(/Стикер/.test(n))r=200;
+ x[1]=Math.round(r*(1+(i%5-2)*.04)/10);
+});
+const all=I.map((x,i)=>i).filter(i=>i!=1500);
+const mk=(name,ok,k)=>{const w=I.map((x,i)=>i!=1500&&ok(x)?1/Math.pow(x[1],k):0),sum=w.reduce((a,b)=>a+b),ev=w.reduce((a,v,i)=>a+v*I[i][1],0)/sum;return[name,Math.ceil(ev*1.15),w]};
+RAR.push(['Божественный','#4dfff0',5000000],['Космический','#ff6bf0',20000000],['Запредельный','#ffffff',100000000]);
+const RW=[55,25,12,5,2,.7,.2,.06,.015];
+const byR=(name,lo,hi,hol)=>{const ok=(x,i)=>i!=1500&&!!x[4]==hol&&rar(i)>=lo&&rar(i)<=hi,n=[];I.forEach((x,i)=>{if(ok(x,i))n[rar(i)]=(n[rar(i)]||0)+1});const w=I.map((x,i)=>ok(x,i)?RW[rar(i)]/n[rar(i)]:0),sum=w.reduce((a,b)=>a+b),ev=w.reduce((a,v,i)=>a+v*I[i][1],0)/sum;return[name,Math.ceil(ev*1.15),w]};
+C.length=0;C.push(byR('Подворотня',0,2,false),byR('Депо',0,3,false),byR('Вагон метро',1,4,false),byR('Легенда',2,5,false),byR('Миллионер',3,5,false),byR('🌌 Космос',4,8,false),byR('🎄 Новогодний',0,4,true),byR('🎅 Дед Мороз',2,5,true));
+const nt=[5,10,15,25,35,45,55,65,80,120,150,...TIERS.filter(t=>t>150),2000000,5000000,10000000,20000000,50000000,100000000].filter(t=>all.some(i=>I[i][1]<=t&&I[i][1]>=t*.7));
+TIERS.length=0;TIERS.push(...nt);
+
+market(true);draw();
+</script>
+<script>
+const oldShow=show;show=i=>{oldShow(i);const h=document.querySelector('#pop h2');if(h){const [n,c]=RAR[rar(i)];h.insertAdjacentHTML('afterend',`<p style="color:${c};font-weight:700">${n}</p>`)}};
+document.querySelector('nav').insertAdjacentHTML('beforeend','<button data-t="ach">Достижения</button><button data-t="crf">Крафт</button>');
+$('top').insertAdjacentHTML('afterend','<section id="ach" hidden></section><section id="crf" hidden><h3>5 предметов одной редкости → 1 предмет повыше</h3><p class="mute">Отметь 5 предметов одной редкости. Они сгорят.</p><div id="recipes"></div><p id="cmsg"></p></section>');
+const A=[];
+[['Открой кейсы','spins',[10,100,1000,5000]],['Сделай апгрейды','ups',[5,50,500]],['Удачные апгрейды','wins',[1,25,100]],['Продай предметы','sold',[10,200,2000]],['Собери коллекцию','col',[25,250,1000,5000]],['Поиграй минут','time',[10,60,600]],['Капитал в ₽','worth',[50000,1000000,100000000]],['Крафты','crafts',[1,10,100]],['Скетчи на конкурс','sketches',[1,7,30]],['Мифические в коллекции','myth',[1,10]]].forEach(([n,k,l])=>l.forEach((v,t)=>A.push({id:k+v,n,k,v,pay:[100,500,2000,10000][t]})));
+const ids=new Set(A.map(a=>a.id));
+const LAD=[['Открой кейсы','spins',10],['Сделай апгрейды','ups',5],['Удачные апгрейды','wins',2],['Продай предметы','sold',10],['Получи предметы','got',15],['Выиграй в мини-играх','games',1],['Крафты','crafts',1],['Скетчи на конкурс','sketches',1],['Собери коллекцию','col',40],['Поиграй минут','time',5],['Капитал в ₽','worth',10000],['Заработай на продажах, ₽','earn',5000],['Мифические в коллекции','myth',2]];
+for(let n=1;A.length<5000;n++)for(const [name,k,st] of LAD){const v=k=='worth'||k=='earn'?st*n*n:st*n;if(A.length<5000&&!ids.has(k+v)){ids.add(k+v);A.push({id:k+v,n:name,k,v,pay:10})}}
+const notes=[];let showing=false,ap=0;
+function toast(){
+ if(showing||!notes.length)return;showing=true;
+ const o=document.createElement('div');o.className='toast';o.textContent=notes.shift();document.body.append(o);
+ setTimeout(()=>{o.remove();showing=false;toast()},1800);
+}
+function ach(){
+ S.ach=S.ach||[];
+ const have=new Set(S.ach),x=stats(S),val={...S.st,col:x.col,worth:x.worth*10,earn:((S.st||{}).earn||0)*10,time:Math.floor((x.time||0)/60),myth:(S.col||[]).filter(i=>rar(i)==5).length};
+ const fresh=A.filter(a=>!have.has(a.id)&&(val[a.k]||0)>=a.v);
+ if(fresh.length){
+  for(const a of fresh){S.ach.push(a.id);have.add(a.id);S.m+=a.pay}
+  fresh.slice(0,3).forEach(a=>notes.push(`🏆 ${a.n}: ${a.v.toLocaleString('ru')} (+${R(a.pay)})`));
+  if(fresh.length>3)notes.push(`🏆 И ещё достижений: ${fresh.length-3}`);
+  notes.splice(0,notes.length-8);save();beep(988,.2);toast();if(!busy)draw();
+ }
+ if($('ach').hidden)return;
+ const part_=a=>have.has(a.id)?-1:Math.min(.999,(val[a.k]||0)/a.v),list_=A.map(a=>[part_(a),a]).sort((a,b)=>b[0]-a[0]),max=Math.ceil(A.length/30);ap=Math.min(Math.max(ap,0),max-1);
+ const h=`<h3>Достижения: ${have.size} из ${A.length}</h3>`+list_.slice(ap*30,ap*30+30).map(([f,a])=>`<p class="line"><span>${f<0?'🏆':'🔒'} ${a.n}: ${a.v.toLocaleString('ru')}<br><small>награда ${R(a.pay)}</small></span><b>${f<0?'✓':Math.floor(f*100)+'%'}</b></p>`).join('')+`<div class="pg"><button data-ap="-1">‹</button><span>${ap+1} / ${max}</span><button data-ap="1">›</button></div>`;
+ if($('ach')._h!==h){$('ach')._h=h;$('ach').innerHTML=h}
+}
+$('ach').onclick=e=>{const b=e.target.closest('[data-ap]');if(b){ap+=+b.dataset.ap;ach()}};
+let armed_=0;
+const can=i=>rar(i)<RAR.length-1&&I[i][1]*6.5>=RAR[rar(i)+1][2];
+const picked=new Set();let cp=0,tier=-1;
+function craft(){
+ if(tier<0){$('recipes').innerHTML=RAR.slice(0,-1).map(([n,c],k)=>`<div class="row"><button data-tier="${k}" style="border-color:${c}">${n} → ${RAR[k+1][0]} (${S.inv.filter(i=>i!=1500&&rar(i)==k&&can(i)).length})</button></div>`).join('');return}
+ const list_=S.inv.map((x,n)=>n).filter(n=>{const i=S.inv[n],k=rar(i);return i!=1500&&k==tier&&can(i)}).sort((a,b)=>I[S.inv[a]][1]-I[S.inv[b]][1]);
+ const max=Math.max(1,Math.ceil(list_.length/10));cp=Math.min(Math.max(cp,0),max-1);
+ const sum=[...picked].reduce((a,n)=>a+I[S.inv[n]][1],0);
+ $('recipes').innerHTML=`<div class="row"><button id="back">‹ Назад к редкостям</button></div><div class="row"><button class="go" id="docraft" ${picked.size==5?'':'disabled'}>Скрафтить (${picked.size}/5)</button><button id="unpick">Сбросить</button></div><p class="mute">${RAR[tier][0]} → ${RAR[tier+1][0]}, вложено ${R(sum)}</p><div class="grid">`+(list_.slice(cp*10,cp*10+10).map(n=>card(S.inv[n],picked.has(n)?'on':'',`data-pick="${n}"`)).join('')||'<span class="mute">Нет предметов для крафта</span>')+(max>1?`<div class="pg"><button data-cp="-1">‹</button><span>${cp+1} / ${max}</span><button data-cp="1">›</button></div>`:'')+'</div>';
+}
+$('recipes').onclick=e=>{
+ const b=e.target.closest('[data-tier],[data-pick],[data-cp],#docraft,#unpick,#back');if(!b||busy)return;
+ if(b.dataset.tier||b.id=='back'){tier=b.id=='back'?-1:+b.dataset.tier;picked.clear();cp=0;$('cmsg').textContent='';return craft()}
+ if(b.dataset.cp){cp+=+b.dataset.cp;return craft()}
+ if(b.dataset.pick){const n=+b.dataset.pick;if(picked.has(n))picked.delete(n);else if(picked.size<5)picked.add(n);return craft()}
+ if(b.id=='unpick'){picked.clear();cp=0;return craft()}
+ if(picked.size!=5)return;
+ const k=rar(S.inv[[...picked][0]]),limit=[...picked].reduce((a,n)=>a+I[S.inv[n]][1],0)*(.8+Math.random()*.5),top=Math.max(limit,RAR[k+1][2]*1.3);
+ const pool=I.map((x,i)=>i).filter(i=>i!=1500&&!I[i][4]&&rar(i)==k+1&&I[i][1]<=top).sort((a,b)=>I[b][1]-I[a][1]).slice(0,60);
+ if(!pool.length){$('cmsg').textContent='Эти предметы слишком дешёвые, выбери подороже';return}
+ const got=pool[Math.floor(Math.random()*pool.length)];
+ [...picked].sort((a,b)=>b-a).forEach(n=>S.inv.splice(n,1));picked.clear();cp=0;S.inv.push(got);bump('crafts');bump('got');save();draw();craft();$('cmsg').textContent='Скрафчено: '+I[got][0];show(got);
+};
+const THEMES=['Новогодний тэг','Кот-райтер','Баллон с характером','Мой ник в wildstyle','Монстр из краски','Поезд','Кроссовок','Город ночью','Робот','Космос'];
+const theme_=()=>THEMES[Math.floor(Date.now()/864e5)%THEMES.length];
+$('art').insertAdjacentHTML('afterbegin','<h3 id="ctheme"></h3><p class="mute">Нарисуй на тему дня и сдай: предмет раз в день. Кто нарисовал лучше, решайте с друзьями или в Telegram-канале.</p><div class="row"><button class="go" id="enter">Сдать на конкурс</button></div><p id="emsg"></p>');
+$('enter').onclick=()=>{
+ const day=new Date().toDateString();
+ if(S.contest==day)return $('emsg').textContent='Сегодня уже сдано';
+ if(lines.length<5||lines.reduce((a,l)=>a+l.length,0)<200)return $('emsg').textContent='Маловато, дорисуй скетч';
+ const pool=I.map((x,i)=>i).filter(i=>i!=1500&&I[i][1]>=50&&I[i][1]<=500),got=pool[Math.floor(Math.random()*pool.length)];
+ S.contest=day;S.inv.push(got);bump('sketches');bump('got');save();draw();$('emsg').textContent='Принято! Отправь скетч друзьям кнопкой ниже';show(got);
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(!t)return;picked.clear();cp=0;tier=-1;if(t.dataset.t=='ach')ach();if(t.dataset.t=='crf')craft();if(t.dataset.t=='art')$('ctheme').textContent='Конкурс дня: '+theme_()});
+HELP.push(['Редкости','От «Обычного» до «Мифического», зависят от цены.'],['Достижения','Открываются сами и дают деньги.'],['Крафт','5 предметов одной редкости превращаются в 1 повыше.'],['Конкурс скетчей','Во вкладке «Скетчи» есть тема дня.']);
+setInterval(ach,1000);ach();market(true);draw();
+</script>
+<style>.toast{position:fixed;z-index:20;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);max-width:460px;margin:auto;padding:12px;border-radius:16px;background:#111;border:1px solid #ffd23f;text-align:center;font-weight:700;pointer-events:none;animation:up .3s}
+.it em{font-style:normal;font-size:10px;font-weight:700}</style>
+<script>
+$('bag').insertAdjacentHTML('beforebegin','<div class="friend"><h3>Автопродажа</h3><p class="mute">Продаётся всё, что подходит хотя бы под одно правило.</p><input type="text" id="asmax" inputmode="numeric" placeholder="Дешевле или равно, ₽"><div class="row wrap" id="asr"></div><input type="text" id="asn" placeholder="Модели через запятую: Kobra, кэп"><p id="asinfo" class="mute"></p><div class="row"><button id="asnow">Продать подходящее</button><button id="ason"></button></div></div>');
+const rules=()=>S.as=S.as||{on:false,max:0,r:[],n:''};
+function matches(){
+ const a=rules(),names=a.n.toLowerCase().split(',').map(t=>t.trim()).filter(Boolean);
+ return S.inv.map((i,n)=>n).filter(n=>{const i=S.inv[n];return i!=1500&&((a.max&&I[i][1]*10<=a.max)||a.r.includes(rar(i))||names.some(t=>I[i][0].toLowerCase().includes(t)))});
+}
+function sell(){
+ const m=matches();if(!m.length||busy)return;
+ const sum=m.reduce((t,n)=>t+I[S.inv[n]][1],0),drop=new Set(m);
+ S.inv=S.inv.filter((x,n)=>!drop.has(n));S.m+=sum;bump('sold',m.length);bump('earn',sum);save();draw();
+}
+function panel(){
+ const a=rules(),m=matches();
+ if(document.activeElement!==$('asmax'))$('asmax').value=a.max||'';
+ if(document.activeElement!==$('asn'))$('asn').value=a.n;
+ const h=RAR.map(([n,c],k)=>`<button data-asr="${k}" style="border-color:${c};font-size:11px">${a.r.includes(k)?'✓ ':''}${n}</button>`).join('');
+ if($('asr')._h!==h){$('asr')._h=h;$('asr').innerHTML=h}
+ $('asinfo').textContent=`Подходит сейчас: ${m.length} на ${R(m.reduce((t,n)=>t+I[S.inv[n]][1],0))}`;
+ $('ason').textContent='Авто: '+(a.on?'вкл':'выкл');$('ason').className=a.on?'go':'';
+}
+const changed=()=>{rules().on=false;save();panel()};
+$('asmax').oninput=e=>{rules().max=+e.target.value.replace(/\D/g,'')||0;changed()};
+$('asn').oninput=e=>{rules().n=e.target.value;changed()};
+$('asr').onclick=e=>{const b=e.target.closest('[data-asr]');if(!b)return;const a=rules(),k=+b.dataset.asr;a.r=a.r.includes(k)?a.r.filter(x=>x!=k):[...a.r,k];changed()};
+$('asnow').onclick=()=>{sell();panel()};
+$('ason').onclick=()=>{rules().on=!rules().on;save();panel()};
+setInterval(()=>{if(rules().on&&!busy&&!document.getElementById('pop')&&$('up').hidden&&$('crf').hidden&&$('trd').hidden)sell();if(!$('inv').hidden)panel()},1000);
+document.addEventListener('click',e=>{if(e.target.closest('[data-t="inv"]'))panel()});
+HELP.push(['Автопродажа','В «Инвентаре» задай цену, редкости или модели. Изменил правила — включи «Авто» заново.']);
+panel();
+</script>
+<script>
+const HARD={spins:10,ups:10,wins:15,sold:8,got:8,games:30,crafts:30,sketches:100,col:20,time:25,worth:20,earn:20,myth:40};
+const STEP=Object.fromEntries(LAD.map(l=>[l[1],l[2]]));
+A.forEach(a=>{const q=a.v/STEP[a.k],n=a.k=='worth'||a.k=='earn'?Math.sqrt(q):q;a.pay=Math.round(HARD[a.k]*Math.max(1,n))});
+function goldCan(){
+ if(document.visibilityState=='hidden'||document.getElementById('pop')||document.getElementById('gold'))return;
+ const o=document.createElement('button');o.id='gold';o.setAttribute('aria-label','Золотой баллон');o.style.top=20+Math.random()*55+'%';o.innerHTML=art(0);
+ o.style.setProperty('filter','sepia(1) saturate(6) brightness(1.2) drop-shadow(0 0 12px #ffd23f)');
+ o.onclick=()=>{o.remove();const top=Math.random()<.05?100000:2000,pool=I.map((x,i)=>i).filter(i=>i!=1500&&I[i][1]>=50&&I[i][1]<=top),got=pool[Math.floor(Math.random()*pool.length)];S.inv.push(got);bump('got');save();if(!busy){draw();show(got)}else notes.push('✨ Поймано: '+I[got][0]),toast()};
+ o.onanimationend=()=>o.remove();document.body.append(o);
+}
+const nextGold=()=>setTimeout(()=>{goldCan();nextGold()},60000+Math.random()*90000);nextGold();
+HELP.push(['Золотой баллон','Иногда пролетает по экрану. Поймай его нажатием и получишь предмет.']);
+</script>
+<style>#gold{position:fixed;z-index:8;left:0;width:64px;height:96px;padding:0;background:none;border:0;box-shadow:none;animation:fly 7s linear forwards}#gold svg{width:100%;height:100%}@keyframes fly{from{transform:translateX(-70px) rotate(-20deg)}50%{transform:translate(45vw,-40px) rotate(15deg)}to{transform:translateX(105vw) rotate(-20deg)}}body.noanim #gold{animation:fly 7s linear forwards!important}</style>
 </body>
 </html>
